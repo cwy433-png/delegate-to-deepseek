@@ -89,6 +89,25 @@ argv 或环境变量。因此子进程只能用 DeepSeek key，不会悄悄消�
 会免批准执行 shell 且没有操作系统级工作区隔离，请在 git worktree 或一次性目录里跑；
 它报告的 `total_cost_usd` 按 Anthropic 价格计算，对 DeepSeek 无意义。
 
+## 模型档位
+
+`deepseek-v4-flash`（`DeepSeek-V4-Flash-0731`）是默认档，三个前端都注册了
+`deepseek-v4-pro`（2026-08-13 转正的 `DeepSeek-V4-Pro-0813`），但都不会自动切过去。
+
+按 DeepSeek 自己公布的数字，Pro-0813 在 agent 套件上整体高于 Flash——Terminal-Bench 2.1
+87.9 对 82.7、CyberGym 83.3 对 76.7、DeepSWE 62.7 对 54.4——87.9 也高于 Opus 4.8 的 85.0。
+但它每 token 约 3.1 倍价钱（$0.435/$0.87 每 M，对 Flash 的 $0.14/$0.28），社区实测暂时没有
+复现这么大的差距，而 DeepSeek 已预告要明显涨价。所以本仓库的取向是：**日常委派留在 Flash，
+Pro 留给单个确实难的长流程任务，显式指定**。
+
+```bash
+python3 scripts/delegate.py --model deepseek-v4-pro --backend claude \
+  --mode review --cwd <项目目录> --task "..."
+```
+
+知识型任务上 Pro 的提升很小（HLE 37.7，Flash 34.8，Sonnet 5 仍是 43.2），所以 `SKILL.md`
+里「答案在环境里还是在权重里」那条分流规则不因 Pro 而改变。
+
 ## 当前限制
 
 - Windows 逻辑已有单元测试，但仍需要在真实 Windows 10/11 机器验收。

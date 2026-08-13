@@ -37,10 +37,26 @@ prefixes its JSON with prose, so `json.loads` on its stdout fails. Prefer
 `codex` when `review` must be enforced by an OS sandbox rather than by a tool
 allowlist, or when the child needs `apply_patch` and web search.
 
+## Choose the model
+
 Keep the default `deepseek-v4-flash`. The slug tracks the latest build, which
-since 2026-07-31 is the retrained `DeepSeek-V4-Flash-0731`. `deepseek-v4-pro` is
-still a preview build and is not worth calling; revisit only once an official
-release ships.
+since 2026-07-31 is the retrained `DeepSeek-V4-Flash-0731`.
+
+`deepseek-v4-pro` left preview on 2026-08-13 as `DeepSeek-V4-Pro-0813`, and both
+slugs are registered in `assets/models.json`, so `--model deepseek-v4-pro` is now
+a real option rather than a downgrade. On DeepSeek's own numbers the GA build
+clears Flash across the agent suite — Terminal-Bench 2.1 87.9 vs 82.7, CyberGym
+83.3 vs 76.7, DeepSWE 62.7 vs 54.4, DSBench-Hard 67.2 vs 59.6 — and its 87.9
+also clears Opus 4.8's 85.0.
+
+Delegate on Flash anyway unless there is a reason not to. Pro bills roughly 3.1x
+per token ($0.435/$0.87 per M vs $0.14/$0.28), and early community reports do not
+yet reproduce a gap that wide on real work. Pro is the right call for one hard,
+long-horizon agentic task; it is the wrong default for the auxiliary errands this
+skill exists to absorb. Two further notes: Pro's knowledge-recall gain is small
+(HLE 37.7 vs Flash's 34.8) and still trails Sonnet 5's 43.2, so it does not move
+the routing rule below; and DeepSeek has announced a significant API price rise,
+so re-check pricing before standardising on Pro.
 
 ## Route work here, or don't
 
@@ -176,7 +192,7 @@ Avoid concurrent writes to one worktree. If the child used `write`, inspect `git
 
 Keep API credentials in `DEEPSEEK_API_KEY`, the macOS Keychain item `codex-deepseek-api`, or the Windows generic credential with that target name. Exclude `.env`, private keys, credential stores, and unrelated personal files from delegated tasks unless the user explicitly places them in scope.
 
-DeepSeek's Responses API is stateless and currently supports V4 Flash for Codex. Expect text input, function tools, web search, and `apply_patch`; do not assume image input, background mode, server-side conversations, or built-in MCP support. The Anthropic-compatible endpoint has the same shape: no image blocks, document blocks, citations, or MCP tool results.
+DeepSeek's Responses API is stateless and supports both V4 Flash and V4 Pro for Codex. Expect text input, function tools, web search, and `apply_patch`; do not assume image input, background mode, server-side conversations, or built-in MCP support. The Anthropic-compatible endpoint has the same shape: no image blocks, document blocks, citations, or MCP tool results.
 
 The `claude` backend adds three boundaries of its own:
 

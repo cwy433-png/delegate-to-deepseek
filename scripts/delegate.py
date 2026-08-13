@@ -41,7 +41,7 @@ WRITE_TOOLS = ("Read", "Grep", "Glob", "Edit", "Write", "Bash")
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run DeepSeek V4 Flash inside a bounded Codex or Claude Code child process."
+        description="Run DeepSeek V4 inside a bounded Codex or Claude Code child process."
     )
     parser.add_argument("--task", help="Task text; read stdin when omitted.")
     parser.add_argument("--cwd", default=os.getcwd(), help="Child working directory.")
@@ -57,8 +57,10 @@ def parse_args() -> argparse.Namespace:
         "--model",
         default="deepseek-v4-flash",
         help=(
-            "DeepSeek model slug. The default tracks the latest Flash build; "
-            "deepseek-v4-pro is still the preview build and is not an upgrade."
+            "DeepSeek model slug. The default tracks the latest Flash build. "
+            "deepseek-v4-pro reached GA as the 0813 build and publishes higher "
+            "agent scores, but costs roughly 3.1x per token, so ask for it "
+            "explicitly rather than by default."
         ),
     )
     parser.add_argument("--profile", default="deepseek-flash", help="Codex profile name.")

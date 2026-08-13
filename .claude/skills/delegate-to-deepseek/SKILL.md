@@ -56,10 +56,13 @@ so the tool result is the answer. A review turn typically takes 15-40s.
   summary, findings, changes, checks, risks). stdout is bare JSON, safe to
   `json.loads`.
 - `--model <slug>` — keep the default `deepseek-v4-flash`, which tracks the
-  latest build (`DeepSeek-V4-Flash-0731` since 2026-07-31, Terminal Bench 2.1
-  82.7). Do not reach for `deepseek-v4-pro` as the "stronger" option: it is
-  still the preview build, and DeepSeek reports Flash-0731 far exceeding
-  V4-Pro-Preview, so it is likely a downgrade for agentic coding work.
+  latest build (`DeepSeek-V4-Flash-0731` since 2026-07-31, Terminal-Bench 2.1
+  82.7). `deepseek-v4-pro` left preview on 2026-08-13 as `DeepSeek-V4-Pro-0813`
+  and is a genuine step up on paper (Terminal-Bench 2.1 87.9, DeepSWE 62.7 vs
+  Flash's 54.4, above Opus 4.8's 85.0), but it bills roughly 3.1x per token and
+  community reports have not yet reproduced that gap on real work. Reach for it
+  only for a single hard, long-horizon agentic task — not for the routine
+  errands this skill absorbs — and prefer `--reasoning max` on Flash first.
 - `--reasoning max` — for genuinely hard problems; otherwise keep `high`.
 - `--add-dir <path>` — grant an extra readable directory.
 - `--backend codex` — run the child in Codex CLI instead. Slower (~60s) and

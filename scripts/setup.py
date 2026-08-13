@@ -35,6 +35,11 @@ MARKER_CLAUDE = SKILL_NAME
 # WorkBuddy sends a custom model's id verbatim as the API `model` field, so this
 # must be the real DeepSeek slug rather than a repository-local alias.
 WORKBUDDY_MODEL_ID = "deepseek-v4-flash"
+# Pro is installed alongside Flash so it can be picked in the model list, but it
+# is never wired to the `lite` slot: that slot fires on every built-in subagent,
+# and Pro costs roughly 3.1x per token. Delegation stays on Flash by default.
+WORKBUDDY_PRO_MODEL_ID = "deepseek-v4-pro"
+WORKBUDDY_MODEL_IDS = (WORKBUDDY_MODEL_ID, WORKBUDDY_PRO_MODEL_ID)
 WORKBUDDY_AGENT_MODEL_ID = f"custom-local:{WORKBUDDY_MODEL_ID}"
 LEGACY_WORKBUDDY_MODEL_ID = "deepseek-v4-flash-direct"
 MANAGED_WORKBUDDY_LITE_MODEL_IDS = (
@@ -436,24 +441,32 @@ def workbuddy_agent_target() -> Path:
     return codebuddy_home() / "agents" / f"{WORKBUDDY_AGENT_NAME}.md"
 
 
-def workbuddy_model_definition() -> dict[str, object]:
+def workbuddy_model_definitions() -> list[dict[str, object]]:
+    """Every managed model entry, in `WORKBUDDY_MODEL_IDS` order."""
     source = workbuddy_model_source()
     document = json.loads(source.read_text(encoding="utf-8"))
     models = document.get("models") if isinstance(document, dict) else None
     if not isinstance(models, list):
         raise ValueError(f'"models" must be an array in {source}')
-    for model in models:
-        if isinstance(model, dict) and model.get("id") == WORKBUDDY_MODEL_ID:
-            return model
-    raise ValueError(f"model {WORKBUDDY_MODEL_ID!r} is missing from {source}")
+    by_id = {
+        model.get("id"): model
+        for model in models
+        if isinstance(model, dict)
+    }
+    definitions = []
+    for model_id in WORKBUDDY_MODEL_IDS:
+        if model_id not in by_id:
+            raise ValueError(f"model {model_id!r} is missing from {source}")
+        definitions.append(by_id[model_id])
+    return definitions
 
 
-def workbuddy_model_is_compatible(model: object) -> bool:
+def workbuddy_model_is_compatible(model: object, model_id: str) -> bool:
     """Whether an existing entry is safe for the installed agent to use."""
     if not isinstance(model, dict):
         return False
     return (
-        model.get("id") == WORKBUDDY_MODEL_ID
+        model.get("id") == model_id
         and model.get("url")
         == "https://api.deepseek.com/v1/chat/completions"
         and model.get("apiKey") == "${DEEPSEEK_API_KEY}"
@@ -473,11 +486,12 @@ def workbuddy_model_is_current() -> bool:
         return False
     models = document.get("models")
     available = document.get("availableModels")
-    return (
-        isinstance(models, list)
-        and any(workbuddy_model_is_compatible(model) for model in models)
-        and isinstance(available, list)
-        and WORKBUDDY_MODEL_ID in available
+    if not isinstance(models, list) or not isinstance(available, list):
+        return False
+    return all(
+        any(workbuddy_model_is_compatible(model, model_id) for model in models)
+        and model_id in available
+        for model_id in WORKBUDDY_MODEL_IDS
     )
 
 
@@ -488,7 +502,7 @@ def install_workbuddy_model() -> int:
         print(f"Custom model definition missing: {source}", file=sys.stderr)
         return 1
     try:
-        desired = workbuddy_model_definition()
+        desired = workbuddy_model_definitions()
     except (json.JSONDecodeError, OSError, ValueError) as error:
         print(f"Invalid custom model definition: {error}", file=sys.stderr)
         return 1
@@ -514,20 +528,26 @@ def install_workbuddy_model() -> int:
         print(f'Refusing to overwrite a non-array "models" in {target}', file=sys.stderr)
         return 1
     models = list(current_models or [])
-    matching = [
-        model
-        for model in models
-        if isinstance(model, dict) and model.get("id") == WORKBUDDY_MODEL_ID
-    ]
-    if matching and not all(workbuddy_model_is_compatible(model) for model in matching):
-        print(
-            f"Refusing to overwrite a conflicting model named {WORKBUDDY_MODEL_ID!r} "
-            f"in {target}",
-            file=sys.stderr,
-        )
-        return 1
-    if not matching:
-        models.append(desired)
+    for definition in desired:
+        model_id = definition["id"]
+        matching = [
+            model
+            for model in models
+            if isinstance(model, dict) and model.get("id") == model_id
+        ]
+        if matching and not all(
+            workbuddy_model_is_compatible(model, model_id) for model in matching
+        ):
+            # Nothing has been written yet, so returning here leaves the user's
+            # catalog exactly as it was, including any earlier managed entry.
+            print(
+                f"Refusing to overwrite a conflicting model named {model_id!r} "
+                f"in {target}",
+                file=sys.stderr,
+            )
+            return 1
+        if not matching:
+            models.append(definition)
 
     current_available = document.get("availableModels")
     if current_available is not None and not isinstance(current_available, list):
@@ -537,8 +557,9 @@ def install_workbuddy_model() -> int:
         )
         return 1
     available = list(current_available or [])
-    if WORKBUDDY_MODEL_ID not in available:
-        available.append(WORKBUDDY_MODEL_ID)
+    for model_id in WORKBUDDY_MODEL_IDS:
+        if model_id not in available:
+            available.append(model_id)
 
     document["models"] = models
     document["availableModels"] = available

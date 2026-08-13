@@ -26,31 +26,55 @@ class ModelDefinitionTests(unittest.TestCase):
         self.document = json.loads(
             (ROOT / ".codebuddy" / "models.json").read_text(encoding="utf-8")
         )
+        self.by_id = {model["id"]: model for model in self.document["models"]}
         self.model = self.document["models"][0]
 
     def test_id_matches_the_id_the_installer_maps_to(self) -> None:
         self.assertEqual(self.model["id"], setup.WORKBUDDY_MODEL_ID)
 
     def test_points_at_deepseek_directly(self) -> None:
-        self.assertEqual(
-            self.model["url"],
-            "https://api.deepseek.com/v1/chat/completions",
-        )
+        for model in self.document["models"]:
+            with self.subTest(model=model["id"]):
+                self.assertEqual(
+                    model["url"],
+                    "https://api.deepseek.com/v1/chat/completions",
+                )
 
     def test_id_is_the_real_api_model_slug(self) -> None:
         self.assertEqual(self.model["id"], "deepseek-v4-flash")
 
+    def test_every_managed_slug_is_defined(self) -> None:
+        for model_id in setup.WORKBUDDY_MODEL_IDS:
+            with self.subTest(model=model_id):
+                self.assertIn(model_id, self.by_id)
+
     def test_model_is_exposed_in_the_global_picker(self) -> None:
-        self.assertIn(self.model["id"], self.document["availableModels"])
+        for model_id in setup.WORKBUDDY_MODEL_IDS:
+            with self.subTest(model=model_id):
+                self.assertIn(model_id, self.document["availableModels"])
+
+    def test_pro_never_claims_the_lite_slot(self) -> None:
+        # `lite` fires on every built-in subagent, so pointing it at the ~3.1x
+        # model would raise the cost of ordinary delegation silently.
+        for model_id in setup.WORKBUDDY_MODEL_IDS:
+            with self.subTest(model=model_id):
+                self.assertEqual(
+                    self.by_id[model_id]["relatedModels"]["lite"],
+                    setup.WORKBUDDY_MODEL_ID,
+                )
 
     def test_key_is_an_env_reference_never_a_literal(self) -> None:
         # The file is committed, so a literal key here would leak on push.
-        self.assertEqual(self.model["apiKey"], "${DEEPSEEK_API_KEY}")
+        for model in self.document["models"]:
+            with self.subTest(model=model["id"]):
+                self.assertEqual(model["apiKey"], "${DEEPSEEK_API_KEY}")
 
     def test_tool_calling_is_declared(self) -> None:
         # Sub-agents are useless without it, and the live API was verified to
         # return finish_reason "tool_calls" on this path.
-        self.assertTrue(self.model["supportsToolCall"])
+        for model in self.document["models"]:
+            with self.subTest(model=model["id"]):
+                self.assertTrue(model["supportsToolCall"])
 
 
 class WorkBuddyAgentDefinitionTests(unittest.TestCase):
@@ -175,7 +199,9 @@ class WorkBuddyInstallTests(unittest.TestCase):
             setup.WORKBUDDY_AGENT_MODEL_ID,
         )
         models = json.loads((codebuddy / "models.json").read_text(encoding="utf-8"))
-        self.assertIn(setup.WORKBUDDY_MODEL_ID, models["availableModels"])
+        for model_id in setup.WORKBUDDY_MODEL_IDS:
+            self.assertIn(model_id, models["availableModels"])
+            self.assertIn(model_id, [model["id"] for model in models["models"]])
         self.assertTrue((codebuddy / "agents" / "deepseek.md").is_file())
 
     def test_existing_env_entries_survive(self) -> None:
@@ -247,6 +273,29 @@ class WorkBuddyInstallTests(unittest.TestCase):
         self.assertIn("conflicting model", message)
         self.assertEqual(json.loads(target.read_text(encoding="utf-8")), conflict)
         self.assertFalse((codebuddy / "agents" / "deepseek.md").exists())
+        self.assertEqual(self.read(home), {})
+
+    def test_a_conflict_on_the_second_model_writes_nothing(self) -> None:
+        # Pro is appended after Flash, so a conflict on it must abort before the
+        # catalog is written rather than leaving a half-installed pair behind.
+        home, codebuddy = self.make_homes({})
+        codebuddy.mkdir()
+        conflict = {
+            "models": [
+                {
+                    "id": setup.WORKBUDDY_PRO_MODEL_ID,
+                    "url": "https://example.invalid/chat/completions",
+                }
+            ]
+        }
+        target = codebuddy / "models.json"
+        target.write_text(json.dumps(conflict), encoding="utf-8")
+
+        status, message = self.install_into(home, codebuddy)
+
+        self.assertEqual(status, 1)
+        self.assertIn(setup.WORKBUDDY_PRO_MODEL_ID, message)
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), conflict)
         self.assertEqual(self.read(home), {})
 
     def test_unmanaged_agent_is_not_overwritten(self) -> None:
