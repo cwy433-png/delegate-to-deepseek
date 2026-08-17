@@ -11,10 +11,17 @@ sessions do not load it.
 ## The DeepSeek direct provider
 
 `.codebuddy/models.json` is the version-controlled source for the custom
-`deepseek-v4-flash` model. Its URL is the complete OpenAI-compatible Chat
-Completions endpoint, `https://api.deepseek.com/v1/chat/completions`; WorkBuddy
-sends the model id verbatim to DeepSeek, so do not replace the official slug
-with a local alias.
+`deepseek-v4-flash` and `deepseek-v4-pro` models. Their URL is the complete
+OpenAI-compatible Chat Completions endpoint,
+`https://api.deepseek.com/v1/chat/completions`; WorkBuddy sends the model id
+verbatim to DeepSeek, so do not replace the official slugs with local aliases.
+
+Both entries are installed and both appear in `availableModels`, but only Flash
+is wired to anything automatic. Pro's own `relatedModels.lite` points back at
+Flash: the `lite` slot fires on every built-in subagent, and Pro bills roughly
+3x Flash in the same peak or off-peak period, so routing it there would raise
+the cost of ordinary delegation without the user asking. Pick Pro explicitly in
+the model list when a task needs it.
 
 `.codebuddy/agents/deepseek.md` defines the native `deepseek` subagent. Its
 frontmatter pins WorkBuddy's internal `custom-local:deepseek-v4-flash` selector
@@ -38,7 +45,9 @@ python3 scripts/setup.py install-workbuddy
 This performs three user-level installations while leaving unrelated settings,
 models, and agents untouched:
 
-- Merge the model into `~/.codebuddy/models.json`.
+- Merge both models into `~/.codebuddy/models.json`. An existing managed entry
+  is left alone; a conflicting entry under either id aborts the whole install
+  before anything is written.
 - Copy the managed agent to `~/.codebuddy/agents/deepseek.md`.
 - Merge `DEEPSEEK_API_KEY` into the `env` block of
   `~/.workbuddy/settings.json`. The value comes from the macOS Keychain item

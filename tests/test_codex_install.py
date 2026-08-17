@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
 import io
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -35,6 +36,28 @@ class CodexSkillSourceTests(unittest.TestCase):
         # the repository out of ~/.codex was meant to remove.
         for name in ("scripts/setup.py", "AGENTS.md", "README.md"):
             self.assertNotIn(name, setup.CODEX_SKILL_FILES)
+
+
+class ModelCatalogTests(unittest.TestCase):
+    """The Codex catalog decides which slugs `--model` can reach."""
+
+    def setUp(self) -> None:
+        document = json.loads(
+            (ROOT / "assets" / "models.json").read_text(encoding="utf-8")
+        )
+        self.slugs = [model["slug"] for model in document["models"]]
+
+    def test_both_deepseek_tiers_are_selectable(self) -> None:
+        self.assertIn("deepseek-v4-flash", self.slugs)
+        self.assertIn("deepseek-v4-pro", self.slugs)
+
+    def test_flash_stays_the_profile_default(self) -> None:
+        # Pro bills roughly 3x Flash in the same pricing period, so it must
+        # never become the model a delegation reaches without being asked for.
+        with tempfile.TemporaryDirectory() as raw:
+            with mock.patch.dict("os.environ", {"CODEX_HOME": raw}):
+                text = setup.profile_text()
+        self.assertIn('model = "deepseek-v4-flash"', text)
 
 
 class ProfileTargetTests(unittest.TestCase):

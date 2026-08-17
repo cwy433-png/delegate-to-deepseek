@@ -19,9 +19,30 @@
         "lite": "deepseek-v4-flash",
         "reasoning": "deepseek-v4-flash"
       }
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro (direct)",
+      "url": "https://api.deepseek.com/v1/chat/completions",
+      "apiKey": "${DEEPSEEK_API_KEY}",
+      "vendor": "DeepSeek",
+      "maxInputTokens": 1000000,
+      "maxOutputTokens": 50000,
+      "maxAllowedSize": 1000000,
+      "supportsToolCall": true,
+      "supportsReasoning": true,
+      "supportsImages": false,
+      "temperature": 1,
+      "descriptionZh": "直连 api.deepseek.com 的 Pro 档；纸面 agent 指标高于 Flash，同一峰谷时段价格约 3 倍，按需手动选择",
+      "descriptionEn": "Direct to api.deepseek.com on the Pro tier; stronger published agent scores than Flash at ~3x the price in the same peak or off-peak period, selected manually",
+      "relatedModels": {
+        "lite": "deepseek-v4-flash",
+        "reasoning": "deepseek-v4-pro"
+      }
     }
   ],
   "availableModels": [
-    "deepseek-v4-flash"
+    "deepseek-v4-flash",
+    "deepseek-v4-pro"
   ]
 }
