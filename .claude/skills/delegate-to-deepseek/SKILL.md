@@ -59,10 +59,10 @@ so the tool result is the answer. A review turn typically takes 15-40s.
   latest build (`DeepSeek-V4-Flash-0731` since 2026-07-31, Terminal-Bench 2.1
   82.7). `deepseek-v4-pro` left preview on 2026-08-13 as `DeepSeek-V4-Pro-0813`
   and is a genuine step up on paper (Terminal-Bench 2.1 87.9, DeepSWE 62.7 vs
-  Flash's 54.4, above Opus 4.8's 85.0), but it bills roughly 3.1x per token and
-  community reports have not yet reproduced that gap on real work. Reach for it
-  only for a single hard, long-horizon agentic task — not for the routine
-  errands this skill absorbs — and prefer `--reasoning max` on Flash first.
+  Flash's 54.4, above Opus 4.8's 85.0), but under DeepSeek's current time-tiered
+  pricing it bills roughly 3x Flash in the same period. Reach for it only for a
+  single hard, long-horizon agentic task — not for the routine errands this
+  skill absorbs — and prefer `--reasoning max` on Flash first.
 - `--reasoning max` — for genuinely hard problems; otherwise keep `high`.
 - `--add-dir <path>` — grant an extra readable directory.
 - `--backend codex` — run the child in Codex CLI instead. Slower (~60s) and
@@ -96,6 +96,21 @@ After a `write` run, inspect `git status` and the full diff before accepting
 anything. Avoid concurrent writes to one worktree.
 
 ## Cost and credentials
+
+DeepSeek's live API pricing is time-tiered (checked 2026-08-17; USD per 1M
+tokens):
+
+| Model and period | Cached input | Uncached input | Output |
+| --- | ---: | ---: | ---: |
+| Flash, off-peak | $0.007 | $0.22 | $0.66 |
+| Flash, peak | $0.014 | $0.44 | $1.32 |
+| Pro, off-peak | $0.022 | $0.66 | $1.98 |
+| Pro, peak | $0.044 | $1.32 | $3.96 |
+
+Peak hours are 01:00-04:00 and 06:00-10:00 UTC; all other hours are off-peak.
+The old promotional $0.435/$0.87 Pro figures no longer apply. Check DeepSeek's
+[official pricing page](https://api-docs.deepseek.com/quick_start/pricing/)
+before a long or cost-sensitive run.
 
 The child never bills the user's Claude subscription: `--bare` blocks OAuth and
 keychain reads, and the launcher strips every inherited `ANTHROPIC_*` and

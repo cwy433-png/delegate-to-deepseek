@@ -37,7 +37,8 @@ MARKER_CLAUDE = SKILL_NAME
 WORKBUDDY_MODEL_ID = "deepseek-v4-flash"
 # Pro is installed alongside Flash so it can be picked in the model list, but it
 # is never wired to the `lite` slot: that slot fires on every built-in subagent,
-# and Pro costs roughly 3.1x per token. Delegation stays on Flash by default.
+# and Pro costs roughly 3x Flash in the same pricing period. Delegation stays on
+# Flash by default.
 WORKBUDDY_PRO_MODEL_ID = "deepseek-v4-pro"
 WORKBUDDY_MODEL_IDS = (WORKBUDDY_MODEL_ID, WORKBUDDY_PRO_MODEL_ID)
 WORKBUDDY_AGENT_MODEL_ID = f"custom-local:{WORKBUDDY_MODEL_ID}"

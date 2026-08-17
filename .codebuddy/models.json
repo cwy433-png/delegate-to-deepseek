@@ -33,8 +33,8 @@
       "supportsReasoning": true,
       "supportsImages": false,
       "temperature": 1,
-      "descriptionZh": "直连 api.deepseek.com 的 Pro 档；纸面 agent 指标高于 Flash，价格约 3.1 倍，按需手动选择",
-      "descriptionEn": "Direct to api.deepseek.com on the Pro tier; stronger published agent scores than Flash at ~3.1x the price, selected manually",
+      "descriptionZh": "直连 api.deepseek.com 的 Pro 档；纸面 agent 指标高于 Flash，同一峰谷时段价格约 3 倍，按需手动选择",
+      "descriptionEn": "Direct to api.deepseek.com on the Pro tier; stronger published agent scores than Flash at ~3x the price in the same peak or off-peak period, selected manually",
       "relatedModels": {
         "lite": "deepseek-v4-flash",
         "reasoning": "deepseek-v4-pro"

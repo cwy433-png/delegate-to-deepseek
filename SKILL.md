@@ -49,14 +49,25 @@ clears Flash across the agent suite — Terminal-Bench 2.1 87.9 vs 82.7, CyberGy
 83.3 vs 76.7, DeepSWE 62.7 vs 54.4, DSBench-Hard 67.2 vs 59.6 — and its 87.9
 also clears Opus 4.8's 85.0.
 
-Delegate on Flash anyway unless there is a reason not to. Pro bills roughly 3.1x
-per token ($0.435/$0.87 per M vs $0.14/$0.28), and early community reports do not
-yet reproduce a gap that wide on real work. Pro is the right call for one hard,
-long-horizon agentic task; it is the wrong default for the auxiliary errands this
-skill exists to absorb. Two further notes: Pro's knowledge-recall gain is small
-(HLE 37.7 vs Flash's 34.8) and still trails Sonnet 5's 43.2, so it does not move
-the routing rule below; and DeepSeek has announced a significant API price rise,
-so re-check pricing before standardising on Pro.
+Delegate on Flash anyway unless there is a reason not to. DeepSeek's live API
+pricing is now time-tiered (checked 2026-08-17; USD per 1M tokens):
+
+| Model and period | Cached input | Uncached input | Output |
+| --- | ---: | ---: | ---: |
+| Flash, off-peak | $0.007 | $0.22 | $0.66 |
+| Flash, peak | $0.014 | $0.44 | $1.32 |
+| Pro, off-peak | $0.022 | $0.66 | $1.98 |
+| Pro, peak | $0.044 | $1.32 | $3.96 |
+
+Peak hours are 01:00-04:00 and 06:00-10:00 UTC; every other hour is off-peak.
+At the same pricing period Pro is roughly 3x Flash, and the old promotional
+$0.435/$0.87 Pro figures no longer apply. Check DeepSeek's
+[official pricing page](https://api-docs.deepseek.com/quick_start/pricing/)
+before a long or cost-sensitive run. Pro is the right call for one hard,
+long-horizon agentic task; it is the wrong default for the auxiliary errands
+this skill exists to absorb. Its knowledge-recall gain is also small (HLE 37.7
+vs Flash's 34.8) and still trails Sonnet 5's 43.2, so it does not move the
+routing rule below.
 
 ## Route work here, or don't
 

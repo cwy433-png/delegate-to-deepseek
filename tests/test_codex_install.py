@@ -52,8 +52,8 @@ class ModelCatalogTests(unittest.TestCase):
         self.assertIn("deepseek-v4-pro", self.slugs)
 
     def test_flash_stays_the_profile_default(self) -> None:
-        # Pro bills roughly 3.1x per token, so it must never become the model a
-        # delegation reaches without being asked for by name.
+        # Pro bills roughly 3x Flash in the same pricing period, so it must
+        # never become the model a delegation reaches without being asked for.
         with tempfile.TemporaryDirectory() as raw:
             with mock.patch.dict("os.environ", {"CODEX_HOME": raw}):
                 text = setup.profile_text()

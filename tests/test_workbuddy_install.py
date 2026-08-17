@@ -54,7 +54,7 @@ class ModelDefinitionTests(unittest.TestCase):
                 self.assertIn(model_id, self.document["availableModels"])
 
     def test_pro_never_claims_the_lite_slot(self) -> None:
-        # `lite` fires on every built-in subagent, so pointing it at the ~3.1x
+        # `lite` fires on every built-in subagent, so pointing it at the ~3x
         # model would raise the cost of ordinary delegation silently.
         for model_id in setup.WORKBUDDY_MODEL_IDS:
             with self.subTest(model=model_id):

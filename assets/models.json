@@ -92,7 +92,7 @@
       "reasoning_summary_format": "experimental",
       "default_reasoning_summary": "none",
       "display_name": "DeepSeek V4 Pro",
-      "description": "DeepSeek V4 Pro (0813 GA) with native Responses API support for Codex. Higher published agent scores than Flash at roughly 3.1x the price; select it explicitly.",
+      "description": "DeepSeek V4 Pro (0813 GA) with native Responses API support for Codex. Higher published agent scores than Flash at roughly 3x the price in the same peak or off-peak period; select it explicitly.",
       "default_reasoning_level": "high",
       "supported_reasoning_levels": [
         {

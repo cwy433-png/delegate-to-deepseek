@@ -19,9 +19,9 @@ verbatim to DeepSeek, so do not replace the official slugs with local aliases.
 Both entries are installed and both appear in `availableModels`, but only Flash
 is wired to anything automatic. Pro's own `relatedModels.lite` points back at
 Flash: the `lite` slot fires on every built-in subagent, and Pro bills roughly
-3.1x per token, so routing it there would raise the cost of ordinary delegation
-without the user asking. Pick Pro explicitly in the model list when a task needs
-it.
+3x Flash in the same peak or off-peak period, so routing it there would raise
+the cost of ordinary delegation without the user asking. Pick Pro explicitly in
+the model list when a task needs it.
 
 `.codebuddy/agents/deepseek.md` defines the native `deepseek` subagent. Its
 frontmatter pins WorkBuddy's internal `custom-local:deepseek-v4-flash` selector

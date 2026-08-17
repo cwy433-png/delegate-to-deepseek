@@ -59,7 +59,8 @@ def parse_args() -> argparse.Namespace:
         help=(
             "DeepSeek model slug. The default tracks the latest Flash build. "
             "deepseek-v4-pro reached GA as the 0813 build and publishes higher "
-            "agent scores, but costs roughly 3.1x per token, so ask for it "
+            "agent scores, but costs roughly 3x Flash in the same pricing "
+            "period, so ask for it "
             "explicitly rather than by default."
         ),
     )
